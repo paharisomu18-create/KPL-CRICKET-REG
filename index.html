@@ -1,0 +1,311 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Cricket Player Registration</title>
+<style>
+  body {
+    background: url('https://images.unsplash.com/photo-1521412644187-c49fa049e84d?auto=format&fit=crop&w=1350&q=80') no-repeat center center/cover;
+    font-family: "Noto Sans Bengali", Arial, sans-serif;
+    margin: 0;
+    padding: 0;
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .container {
+    background-color: rgba(255, 255, 255, 0.9);
+    max-width: 650px;
+    width: 95%;
+    padding: 30px 40px;
+    border-radius: 15px;
+    box-shadow: 0 0 25px rgba(0,0,0,0.3);
+    backdrop-filter: blur(4px);
+  }
+
+  h2 {
+    text-align: center;
+    color: #4b0082;
+    margin-bottom: 25px;
+    font-size: 24px;
+  }
+
+  label {
+    font-weight: bold;
+    display: block;
+    margin-top: 12px;
+    color: #222;
+  }
+
+  input[type="text"], input[type="tel"], textarea, select {
+    width: 100%;
+    padding: 10px;
+    border: 1px solid #aaa;
+    border-radius: 8px;
+    margin-top: 6px;
+    font-size: 15px;
+  }
+
+  input[type="radio"] {
+    margin-right: 6px;
+  }
+
+  .file-upload {
+    margin-top: 10px;
+  }
+
+  .submit-btn {
+    display: block;
+    width: 100%;
+    padding: 12px;
+    margin-top: 25px;
+    background: linear-gradient(90deg, #6a0dad, #9b59b6);
+    color: white;
+    font-size: 17px;
+    font-weight: bold;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: background 0.3s, transform 0.2s;
+  }
+
+  .submit-btn:hover {
+    background: linear-gradient(90deg, #7b2ff7, #c471ed);
+    transform: scale(1.03);
+  }
+
+  .footer {
+    text-align: center;
+    margin-top: 20px;
+    font-size: 13px;
+    color: #555;
+  }
+
+  #adminView {
+    display: none;
+    margin-top: 30px;
+  }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 10px;
+  }
+
+  th, td {
+    border: 1px solid #ccc;
+    padding: 8px;
+    text-align: center;
+    background: #fff;
+  }
+
+  th {
+    background-color: #ede2ff;
+    color: #4b0082;
+  }
+
+  img {
+    border-radius: 6px;
+  }
+
+  #payStatus {
+    color: green;
+    font-weight: bold;
+    text-align: center;
+    margin-top: 10px;
+  }
+</style>
+</head>
+<body>
+
+<div class="container">
+  <h2>🏏 KIAKULI PREMIER LEAGUE</h2>
+
+  <form id="playerForm" onsubmit="return submitForm()">
+    <label>YOUR NAME </label>
+    <input type="text" id="name" required placeholder="ENTER YOUR NAME">
+
+    <label>PHONE NO </label>
+    <input type="tel" id="phone" required pattern="[0-9]{10}" placeholder="ENTER 10 DIGIT MOBILE NUMBER">
+
+    <label>YOU ARE </label>
+    <div>
+      <input type="radio" name="type" value="Batsman" required> BATSMAN
+      <input type="radio" name="type" value="Bowler"> Bowler
+      <input type="radio" name="type" value="All Rounder"> ALLROUNDER
+    </div>
+
+    <label>YOUR AGE </label>
+    <div>
+      <input type="radio" name="ageGroup" value="Under 18" required> Under 18
+      <input type="radio" name="ageGroup" value="18"> 18
+      <input type="radio" name="ageGroup" value="18+"> 18+
+    </div>
+
+    <label>ADDRESS</label>
+    <textarea id="address" required placeholder="ENTER YOUR ADDRESS"></textarea>
+
+    <label>ADHAR CARD PHOTO </label>
+    <input type="file" id="photo1" class="file-upload" accept="image/*" required>
+
+    <label>AUCTION PHOTO </label>
+    <input type="file" id="photo2" class="file-upload" accept="image/*" required>
+
+    <label>PAYMENT SCREENSHOT</label>
+    <input type="file" id="photo3" class="file-upload" accept="image/*" required>
+
+    <button type="button" class="submit-btn" onclick="makePayment()">💰 Pay ₹40 (QR)</button>
+    <p id="payStatus"></p>
+
+    <button class="submit-btn" type="submit">Submit</button>
+  </form>
+
+  <button class="submit-btn" onclick="adminLogin()">🔐 Admin Login</button>
+
+  <div id="adminView">
+    <h3>📋 Player LIST </h3>
+    <table>
+      <thead>
+        <tr>
+          <th>SL</th>
+          <th>NAME</th>
+          <th>PHONE</th>
+          <th>TYPE</th>
+          <th>AGE</th>
+          <th>ADDRESS</th>
+          <th>ADHAR photo</th>
+          <th>AUCTION photo</th>
+          <th>Payment screenshot</th>
+        </tr>
+      </thead>
+      <tbody id="playerList"></tbody>
+    </table>
+  </div>
+
+  <div class="footer">
+    <p>Never submit passwords through this form.</p>
+    <p>This form is created for cricket registration only.</p>
+  </div>
+</div>
+
+<script>
+let paymentDone = false;
+
+// ✅ QR Payment Function
+function makePayment() {
+  const qrUrl = "https://api.qrserver.com/v1/create-qr-code/?size=220x220&data=upi://pay?pa=sabujsen19@okicici&pn=KPL%20Registration&am=40&cu=INR";
+
+  const qrPopup = window.open("", "_blank", "width=320,height=420");
+  qrPopup.document.write(`
+    <html>
+    <head><title>UPI Payment</title></head>
+    <body style="text-align:center; font-family:sans-serif;">
+      <h3>📱 Scan & Pay ₹40</h3>
+      <p>UPI ID: <b>sabujsen19@okicici</b></p>
+      <img src="${qrUrl}" alt="UPI QR" width="200" height="200">
+      <p>Use GPay / PhonePe / Paytm</p>
+      <button onclick="window.close()">Close</button>
+    </body>
+    </html>
+  `);
+
+  setTimeout(() => {
+    const confirmPay = confirm("✅ Payment complete?");
+    if (confirmPay) {
+      paymentDone = true;
+      document.getElementById("payStatus").innerText = "✅ Payment Successful!";
+    } else {
+      paymentDone = false;
+      document.getElementById("payStatus").innerText = "❌ Payment Pending!";
+    }
+  }, 5000);
+}
+
+// ✅ Submit Form Function
+function submitForm() {
+  if (!paymentDone) {
+    alert("⚠ Please complete the ₹40 payment before submitting!");
+    return false;
+  }
+
+  const name = document.getElementById("name").value;
+  const phone = document.getElementById("phone").value;
+  const address = document.getElementById("address").value;
+  const type = document.querySelector('input[name="type"]:checked')?.value;
+  const ageGroup = document.querySelector('input[name="ageGroup"]:checked')?.value;
+  const photo1 = document.getElementById("photo1").files[0];
+  const photo2 = document.getElementById("photo2").files[0];
+  const photo3 = document.getElementById("photo3").files[0];
+
+  if (name && phone && address && type && ageGroup && photo1 && photo2 && photo3) {
+    const reader1 = new FileReader();
+    const reader2 = new FileReader();
+    const reader3 = new FileReader();
+
+    reader1.onload = function(e1) {
+      reader2.onload = function(e2) {
+        reader3.onload = function(e3) {
+          const player = { 
+            name, phone, address, type, ageGroup,
+            adhar: e1.target.result,
+            auction: e2.target.result,
+            extra: e3.target.result
+          };
+          let players = JSON.parse(localStorage.getItem("players")) || [];
+          players.push(player);
+          localStorage.setItem("players", JSON.stringify(players));
+          alert("✅ REGISTRATION SUCCESS!\nধন্যবাদ " + name + "!");
+          document.getElementById("playerForm").reset();
+          paymentDone = false;
+          document.getElementById("payStatus").innerText = "";
+        };
+        reader3.readAsDataURL(photo3);
+      };
+      reader2.readAsDataURL(photo2);
+    };
+    reader1.readAsDataURL(photo1);
+  } else {
+    alert("⚠ Fill all required fields correctly!");
+  }
+  return false;
+}
+
+// ✅ Admin Login Function
+function adminLogin() {
+  const password = prompt("🔑 Admin Password enter :");
+  if (password === "admin123") {
+    document.getElementById("adminView").style.display = "block";
+    showPlayers();
+  } else {
+    alert("❌ Wrong password!");
+  }
+}
+
+// ✅ Show Registered Players
+function showPlayers() {
+  const players = JSON.parse(localStorage.getItem("players")) || [];
+  const tbody = document.getElementById("playerList");
+  tbody.innerHTML = "";
+  players.forEach((p, i) => {
+    const row = `
+      <tr>
+        <td>${i + 1}</td>
+        <td>${p.name}</td>
+        <td>${p.phone}</td>
+        <td>${p.type}</td>
+        <td>${p.ageGroup}</td>
+        <td>${p.address}</td>
+        <td><img src="${p.adhar}" width="60"></td>
+        <td><img src="${p.auction}" width="60"></td>
+        <td><img src="${p.extra}" width="60"></td>
+      </tr>`;
+    tbody.innerHTML += row;
+  });
+}
+</script>
+
+</body>
+</html>

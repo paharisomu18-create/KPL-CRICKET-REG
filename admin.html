@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Cricket Player Registration</title>
+<style>
+  body {
+    font-family: "Noto Sans Bengali", sans-serif;
+    background: #f0f8ff;
+    padding: 20px;
+  }
+  h2 {
+    text-align: center;
+    color: #0b5394;
+  }
+  form {
+    max-width: 500px;
+    margin: auto;
+    background: #fff;
+    padding: 20px;
+    border-radius: 10px;
+    box-shadow: 0px 0px 10px #ccc;
+  }
+  label {
+    display: block;
+    margin-top: 10px;
+    font-weight: bold;
+  }
+  input, select, textarea {
+    width: 100%;
+    padding: 8px;
+    margin-top: 5px;
+    border-radius: 5px;
+    border: 1px solid #aaa;
+  }
+  button {
+    background: #0b5394;
+    color: white;
+    border: none;
+    padding: 10px 15px;
+    margin-top: 15px;
+    cursor: pointer;
+    border-radius: 5px;
+    width: 100%;
+  }
+  button:hover {
+    background: #073763;
+  }
+</style>
+</head>
+<body>
+
+<h2>🏏 Cricket Player Registration Form</h2>
+
+<form id="registrationForm">
+  <label>পূর্ণ নাম *</label>
+  <input type="text" name="name" required>
+
+  <label>ঠিকানা *</label>
+  <textarea name="address" required></textarea>
+
+  <label>মোবাইল নম্বর *</label>
+  <input type="tel" name="phone" pattern="[0-9]{10}" required>
+
+  <label>বয়স বিভাগ *</label>
+  <select name="age" required>
+    <option value="">-- বেছে নিন --</option>
+    <option value="18+">18+</option>
+    <option value="Under 18">Under 18</option>
+  </select>
+
+  <label>খেলোয়াড়ের ধরন *</label>
+  <select name="type" required>
+    <option value="">-- বেছে নিন --</option>
+    <option value="Batsman">Batsman</option>
+    <option value="Bowler">Bowler</option>
+    <option value="All Rounder">All Rounder</option>
+  </select>
+
+  <label>Profile Photo *</label>
+  <input type="file" name="photo1" accept="image/*" required>
+
+  <label>Action Photo *</label>
+  <input type="file" name="photo2" accept="image/*" required>
+
+  <button type="submit">Submit Registration</button>
+</form>
+
+<script>
+  document.getElementById("registrationForm").addEventListener("submit", function(event){
+    event.preventDefault();
+    alert("✅ Registration Successful!\nধন্যবাদ আপনার তথ্য জমা হয়েছে।");
+    this.reset();
+  });
+</script>
+
+</body>
+</html>
